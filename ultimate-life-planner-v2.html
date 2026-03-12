@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Life Planner</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #F6F3EE;
+  --surface: #FFFFFF;
+  --surface2: #EFEBE3;
+  --border: #E2DDD4;
+  --text: #1C1814;
+  --muted: #9A9188;
+  --accent: #C4885A;
+  --accent-soft: #F5EAE0;
+  --green: #6B9E72;
+  --green-soft: #E4F0E5;
+  --blue: #5B8DB8;
+  --blue-soft: #E2EDF7;
+  --pink: #C4747E;
+  --pink-soft: #F5E4E6;
+  --purple: #8A72B0;
+  --purple-soft: #EDE7F8;
+  --sidebar: 230px;
+  --radius: 10px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);display:flex;height:100vh;overflow:hidden;font-size:14px;}
+
+/* SIDEBAR */
+.sidebar{width:var(--sidebar);background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto;}
+.sidebar::-webkit-scrollbar{width:0;}
+.sb-head{padding:20px 16px 14px;border-bottom:1px solid var(--border);}
+.logo{font-family:'Lora',serif;font-size:17px;color:var(--text);}
+.logo em{color:var(--accent);font-style:normal;}
+.sb-user{display:flex;align-items:center;gap:9px;margin-top:12px;cursor:pointer;}
+.avatar{width:28px;height:28px;border-radius:50%;background:var(--accent-soft);display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--accent);font-weight:600;flex-shrink:0;}
+.uname{font-size:12.5px;font-weight:500;}
+.usub{font-size:10.5px;color:var(--muted);}
+
+.nav-sec{padding:8px 0;border-bottom:1px solid var(--border);}
+.nav-lbl{font-size:9.5px;font-weight:600;letter-spacing:1.3px;text-transform:uppercase;color:var(--muted);padding:4px 16px 6px;}
+.nav-item{display:flex;align-items:center;gap:9px;padding:7px 16px;cursor:pointer;font-size:13px;color:var(--muted);transition:all .15s;border-left:2px solid transparent;}
+.nav-item:hover{background:var(--bg);color:var(--text);}
+.nav-item.active{background:var(--accent-soft);color:var(--accent);font-weight:500;border-left-color:var(--accent);}
+.nav-icon{font-size:14px;width:16px;text-align:center;}
+
+/* MAIN */
+.main{flex:1;overflow-y:auto;display:flex;flex-direction:column;}
+.main::-webkit-scrollbar{width:4px;}
+.main::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px;}
+
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:12px 28px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;position:sticky;top:0;z-index:10;}
+.page-ttl{font-family:'Lora',serif;font-size:20px;}
+.topbar-r{display:flex;align-items:center;gap:10px;}
+.date-chip{font-size:11.5px;color:var(--muted);background:var(--surface2);padding:4px 11px;border-radius:20px;border:1px solid var(--border);}
+.btn{padding:6px 14px;border-radius:7px;font-size:12.5px;font-family:'Outfit',sans-serif;cursor:pointer;border:none;font-weight:500;transition:all .15s;}
+.btn-p{background:var(--accent);color:#fff;}
+.btn-p:hover{background:#b87a4e;}
+.btn-g{background:transparent;color:var(--muted);border:1px solid var(--border);}
+.btn-g:hover{border-color:var(--accent);color:var(--accent);}
+.btn-sm{padding:4px 10px;font-size:11.5px;border-radius:6px;}
+.btn-danger{background:var(--pink-soft);color:var(--pink);border:none;padding:3px 8px;border-radius:5px;font-size:11px;cursor:pointer;}
+
+.content{padding:24px 28px;flex:1;}
+.section{display:none;}
+.section.active{display:block;animation:fadeUp .25s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+
+/* CARDS & GRID */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:16px;}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px;}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;}
+.card-ttl{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:12px;}
+.sec-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;}
+.sec-head h2{font-family:'Lora',serif;font-size:22px;}
+.stat-n{font-family:'Lora',serif;font-size:32px;line-height:1;margin-bottom:3px;}
+.stat-s{font-size:11.5px;color:var(--muted);}
+
+/* EDITABLE */
+[contenteditable]{outline:none;border-radius:4px;transition:background .15s;}
+[contenteditable]:hover{background:var(--surface2);}
+[contenteditable]:focus{background:var(--accent-soft);padding:2px 5px;}
+
+/* INPUTS */
+.inp{width:100%;padding:8px 12px;background:var(--bg);border:1px solid var(--border);border-radius:7px;font-size:13px;font-family:'Outfit',sans-serif;color:var(--text);outline:none;transition:border .15s;}
+.inp:focus{border-color:var(--accent);}
+textarea.inp{resize:vertical;min-height:70px;}
+.inp-row{display:flex;gap:8px;margin-bottom:10px;}
+
+/* TASK */
+.task-list{display:flex;flex-direction:column;gap:7px;}
+.task-item{display:flex;align-items:flex-start;gap:9px;padding:9px 12px;background:var(--bg);border-radius:8px;font-size:13px;border:1px solid transparent;transition:all .15s;group:true;}
+.task-item:hover{border-color:var(--border);background:var(--surface);}
+.chk{width:15px;height:15px;border-radius:4px;border:2px solid var(--border);flex-shrink:0;margin-top:2px;display:flex;align-items:center;justify-content:center;font-size:8px;cursor:pointer;transition:all .15s;}
+.task-item.done .chk{background:var(--accent);border-color:var(--accent);color:#fff;}
+.task-item.done .task-txt{text-decoration:line-through;color:var(--muted);}
+.task-txt{flex:1;min-width:0;}
+.tag{font-size:10px;padding:2px 7px;border-radius:10px;font-weight:500;flex-shrink:0;cursor:pointer;}
+.tag-w{background:var(--blue-soft);color:var(--blue);}
+.tag-p{background:var(--pink-soft);color:var(--pink);}
+.tag-h{background:var(--green-soft);color:var(--green);}
+.tag-f{background:var(--accent-soft);color:var(--accent);}
+
+/* HABIT */
+.habit-row{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--border);}
+.habit-row:last-child{border-bottom:none;}
+.habit-name-cell{font-size:13px;flex:1;min-width:0;}
+.dots{display:flex;gap:4px;}
+.dot{width:20px;height:20px;border-radius:5px;background:var(--surface2);border:1px solid var(--border);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:9px;color:transparent;transition:all .15s;flex-shrink:0;}
+.dot.on{background:var(--green);border-color:var(--green);color:#fff;}
+.dot:hover{transform:scale(1.1);}
+.day-lbl{font-size:9px;color:var(--muted);text-align:center;width:20px;flex-shrink:0;}
+
+/* PROGRESS */
+.prog-wrap{margin:8px 0;}
+.prog-lbl{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:4px;}
+.prog-bar{height:6px;background:var(--surface2);border-radius:10px;overflow:hidden;}
+.prog-fill{height:100%;border-radius:10px;transition:width .4s ease;}
+
+/* FINANCE */
+.fin-row{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border);font-size:13px;}
+.fin-row:last-child{border-bottom:none;}
+.inc{color:var(--green);font-weight:500;}
+.exp{color:var(--pink);font-weight:500;}
+
+/* VISION */
+.vis-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+.vis-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;transition:all .2s;position:relative;}
+.vis-card:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 4px 16px rgba(196,136,90,.12);}
+.vis-emoji{font-size:26px;margin-bottom:8px;}
+.vis-title{font-family:'Lora',serif;font-size:14px;margin-bottom:4px;}
+.vis-desc{font-size:12px;color:var(--muted);line-height:1.5;}
+.vis-pct{font-size:11px;color:var(--accent);font-weight:500;}
+.del-btn{position:absolute;top:10px;right:10px;opacity:0;transition:opacity .15s;background:var(--pink-soft);border:none;border-radius:5px;padding:3px 7px;font-size:11px;color:var(--pink);cursor:pointer;}
+.vis-card:hover .del-btn{opacity:1;}
+.vis-add{border:2px dashed var(--border);background:transparent;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;opacity:.5;cursor:pointer;min-height:150px;}
+.vis-add:hover{opacity:.8;border-color:var(--accent);}
+
+/* NOTES */
+.notes-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+.note-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:15px;cursor:pointer;transition:all .2s;min-height:120px;position:relative;}
+.note-card:hover{border-color:var(--accent);transform:translateY(-1px);}
+.note-date{font-size:10px;color:var(--muted);margin-bottom:5px;}
+.note-title{font-weight:600;font-size:13px;margin-bottom:5px;}
+.note-body{font-size:12px;color:var(--muted);line-height:1.5;}
+.note-add{border:2px dashed var(--border);background:transparent;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;opacity:.45;cursor:pointer;min-height:120px;}
+.note-add:hover{opacity:.8;border-color:var(--accent);}
+
+/* CALENDAR */
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;}
+.cal-h{font-size:10px;font-weight:500;text-align:center;color:var(--muted);padding:4px 0;}
+.cal-d{aspect-ratio:1;border-radius:6px;font-size:12px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--muted);transition:all .15s;position:relative;}
+.cal-d:hover{background:var(--surface2);color:var(--text);}
+.cal-d.today{background:var(--accent);color:#fff;font-weight:600;}
+.cal-d.has-ev::after{content:'';position:absolute;bottom:2px;width:4px;height:4px;border-radius:50%;background:var(--accent);}
+.cal-d.other{opacity:.3;}
+
+/* QUOTE */
+.quote-card{background:var(--text);color:#fff;border-radius:14px;padding:18px 22px;margin-bottom:20px;font-family:'Lora',serif;font-size:15px;line-height:1.7;font-style:italic;position:relative;overflow:hidden;cursor:pointer;}
+.quote-card::before{content:'"';position:absolute;top:-15px;right:16px;font-size:90px;opacity:.07;font-family:'Lora',serif;}
+.quote-author{font-size:11px;opacity:.5;font-style:normal;font-family:'Outfit',sans-serif;margin-top:6px;}
+
+/* MOOD */
+.mood-row{display:flex;gap:8px;flex-wrap:wrap;}
+.mood-btn{padding:8px 12px;border-radius:16px;font-size:20px;cursor:pointer;background:var(--surface2);border:2px solid transparent;transition:all .15s;}
+.mood-btn.sel,.mood-btn:hover{border-color:var(--accent);transform:scale(1.15);}
+
+/* RINGS */
+.rings-row{display:flex;gap:16px;flex-wrap:wrap;}
+.ring-item{text-align:center;}
+.ring-wrap{position:relative;width:66px;height:66px;margin:0 auto 6px;}
+.ring-wrap svg{transform:rotate(-90deg);}
+.ring-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-family:'Lora',serif;font-size:13px;cursor:pointer;}
+.ring-lbl{font-size:11px;color:var(--muted);max-width:66px;}
+
+/* MODAL */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:100;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s;}
+.modal-bg.open{opacity:1;pointer-events:all;}
+.modal{background:var(--surface);border-radius:14px;padding:24px;width:420px;max-width:90vw;box-shadow:0 20px 60px rgba(0,0,0,.15);transform:scale(.95);transition:transform .2s;}
+.modal-bg.open .modal{transform:scale(1);}
+.modal h3{font-family:'Lora',serif;font-size:18px;margin-bottom:16px;}
+.modal-btns{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;}
+.select-inp{width:100%;padding:8px 12px;background:var(--bg);border:1px solid var(--border);border-radius:7px;font-size:13px;font-family:'Outfit',sans-serif;color:var(--text);outline:none;margin-bottom:10px;}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--text);color:#fff;padding:10px 18px;border-radius:8px;font-size:13px;z-index:200;opacity:0;transform:translateY(10px);transition:all .25s;pointer-events:none;}
+.toast.show{opacity:1;transform:translateY(0);}
+
+/* workout */
+.wo-item{display:flex;align-items:center;gap:12px;padding:11px 14px;background:var(--surface);border:1px solid var(--border);border-radius:9px;font-size:13px;margin-bottom:8px;position:relative;}
+.wo-icon{font-size:18px;width:34px;height:34px;background:var(--surface2);border-radius:7px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.wo-info{flex:1;}
+.wo-name{font-weight:500;margin-bottom:1px;}
+.wo-meta{font-size:11px;color:var(--muted);}
+
+@media(max-width:900px){.g4{grid-template-columns:1fr 1fr;}.vis-grid,.notes-grid{grid-template-columns:1fr 1fr;}}
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sb-head">
+    <div class="logo">Life<em>Planner</em></div>
+    <div class="sb-user">
+      <div class="avatar" id="avatarLetter">N</div>
+      <div>
+        <div class="uname" id="sidebarName" contenteditable="true" title="Click to edit name">Naru</div>
+        <div class="usub">Freelancer ✦ Central Java</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-sec">
+    <div class="nav-lbl">Overview</div>
+    <div class="nav-item active" onclick="showSec('dashboard',this)"><span class="nav-icon">🏠</span>Dashboard</div>
+    <div class="nav-item" onclick="showSec('calendar',this)"><span class="nav-icon">📅</span>Calendar</div>
+  </div>
+  <div class="nav-sec">
+    <div class="nav-lbl">Plan</div>
+    <div class="nav-item" onclick="showSec('tasks',this)"><span class="nav-icon">✅</span>Tasks</div>
+    <div class="nav-item" onclick="showSec('habits',this)"><span class="nav-icon">🔥</span>Habits</div>
+    <div class="nav-item" onclick="showSec('vision',this)"><span class="nav-icon">🌟</span>Vision Board</div>
+  </div>
+  <div class="nav-sec">
+    <div class="nav-lbl">Life</div>
+    <div class="nav-item" onclick="showSec('finance',this)"><span class="nav-icon">💰</span>Finance</div>
+    <div class="nav-item" onclick="showSec('fitness',this)"><span class="nav-icon">💪</span>Fitness</div>
+    <div class="nav-item" onclick="showSec('wellness',this)"><span class="nav-icon">🌿</span>Wellness</div>
+    <div class="nav-item" onclick="showSec('notes',this)"><span class="nav-icon">📝</span>Notes</div>
+  </div>
+</aside>
+
+<div class="main">
+  <div class="topbar">
+    <div class="page-ttl" id="pageTitle">Dashboard</div>
+    <div class="topbar-r">
+      <div class="date-chip" id="dateChip"></div>
+      <button class="btn btn-g btn-sm" onclick="toggleTheme()">🌙</button>
+      <button class="btn btn-p btn-sm" onclick="openAddModal()">+ New Entry</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- DASHBOARD -->
+    <div class="section active" id="section-dashboard">
+      <div style="margin-bottom:20px">
+        <div style="font-family:'Lora',serif;font-size:26px;margin-bottom:3px" id="greetingText">Good morning, Naru ☀️</div>
+        <div style="font-size:13px;color:var(--muted)" contenteditable="true">Here's your life at a glance. You're doing great.</div>
+      </div>
+
+      <div class="quote-card" id="quoteCard" onclick="cycleQuote()">
+        <div id="quoteText">The secret of getting ahead is getting started.</div>
+        <div class="quote-author" id="quoteAuthor">— Mark Twain · Click to change</div>
+      </div>
+
+      <div class="g4">
+        <div class="card">
+          <div class="card-ttl">Tasks Today</div>
+          <div class="stat-n" style="color:var(--accent)" id="stat-tasks">0</div>
+          <div class="stat-s" id="stat-tasks-sub">loading...</div>
+        </div>
+        <div class="card">
+          <div class="card-ttl">Habits Done</div>
+          <div class="stat-n" style="color:var(--green)" id="stat-habits">0/0</div>
+          <div class="stat-s">today's score</div>
+        </div>
+        <div class="card">
+          <div class="card-ttl">Net Savings</div>
+          <div class="stat-n" style="color:var(--blue)" id="stat-savings">$0</div>
+          <div class="stat-s" id="stat-savings-sub">this month</div>
+        </div>
+        <div class="card">
+          <div class="card-ttl">Mood</div>
+          <div class="stat-n" id="stat-mood">😊</div>
+          <div class="stat-s">feeling good</div>
+        </div>
+      </div>
+
+      <div class="g2">
+        <div class="card">
+          <div class="card-ttl">Today's Tasks</div>
+          <div class="task-list" id="dash-task-list"></div>
+        </div>
+        <div class="card">
+          <div class="card-ttl">Goals Progress</div>
+          <div class="rings-row" id="goals-rings"></div>
+        </div>
+      </div>
+
+      <div class="g2">
+        <div class="card">
+          <div class="card-ttl">Habit Streak — This Week</div>
+          <div id="dash-habits"></div>
+        </div>
+        <div class="card">
+          <div class="card-ttl">Finance Summary</div>
+          <div id="dash-finance"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TASKS -->
+    <div class="section" id="section-tasks">
+      <div class="sec-head">
+        <h2>Tasks</h2>
+        <button class="btn btn-p btn-sm" onclick="openAddTaskModal()">+ Add Task</button>
+      </div>
+      <div class="g2" id="tasks-columns">
+        <div class="card">
+          <div class="card-ttl">Work 💼</div>
+          <div class="task-list" id="tasks-work"></div>
+        </div>
+        <div class="card">
+          <div class="card-ttl">Personal 🌿</div>
+          <div class="task-list" id="tasks-personal"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HABITS -->
+    <div class="section" id="section-habits">
+      <div class="sec-head">
+        <h2>Habit Tracker</h2>
+        <button class="btn btn-p btn-sm" onclick="openAddHabitModal()">+ Add Habit</button>
+      </div>
+      <div class="card" style="margin-bottom:14px">
+        <div class="card-ttl" style="margin-bottom:14px">This Week</div>
+        <div style="display:flex;gap:10px;margin-bottom:8px;padding-left:140px">
+          ${['M','T','W','T','F','S','S'].map(d=>`<div class="day-lbl">${d}</div>`).join('')}
+        </div>
+        <div id="habit-rows"></div>
+      </div>
+      <div class="g3">
+        <div class="card"><div class="card-ttl">Best Streak 🔥</div><div class="stat-n" id="best-streak" style="color:var(--accent)">—</div><div class="stat-s" id="best-streak-name">—</div></div>
+        <div class="card"><div class="card-ttl">Today's Score</div><div class="stat-n" style="color:var(--green)" id="today-habit-score">0/0</div><div class="stat-s">habits done</div></div>
+        <div class="card"><div class="card-ttl">Consistency</div><div class="stat-n" style="color:var(--blue)" id="habit-consistency">0%</div><div class="stat-s">this week</div></div>
+      </div>
+    </div>
+
+    <!-- VISION -->
+    <div class="section" id="section-vision">
+      <div class="sec-head"><h2>Vision Board</h2></div>
+      <div class="vis-grid" id="vision-grid"></div>
+    </div>
+
+    <!-- FINANCE -->
+    <div class="section" id="section-finance">
+      <div class="sec-head">
+        <h2>Finance</h2>
+        <button class="btn btn-p btn-sm" onclick="openFinanceModal()">+ Add Transaction</button>
+      </div>
+      <div class="g4" id="finance-stats"></div>
+      <div class="g2">
+        <div class="card">
+          <div class="card-ttl">Transactions</div>
+          <div id="finance-list"></div>
+        </div>
+        <div class="card">
+          <div class="card-ttl">Budget Overview</div>
+          <div id="finance-budget"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FITNESS -->
+    <div class="section" id="section-fitness">
+      <div class="sec-head">
+        <h2>Fitness</h2>
+        <button class="btn btn-p btn-sm" onclick="openWorkoutModal()">+ Log Workout</button>
+      </div>
+      <div class="g4" id="fitness-stats"></div>
+      <div class="card">
+        <div class="card-ttl">Recent Workouts</div>
+        <div id="workout-list"></div>
+      </div>
+    </div>
+
+    <!-- WELLNESS -->
+    <div class="section" id="section-wellness">
+      <div class="sec-head"><h2>Wellness</h2></div>
+      <div class="g2">
+        <div class="card">
+          <div class="card-ttl">Today's Mood</div>
+          <div class="mood-row" id="mood-row">
+            <div class="mood-btn" onclick="setMood(this,'😴')">😴</div>
+            <div class="mood-btn" onclick="setMood(this,'😔')">😔</div>
+            <div class="mood-btn" onclick="setMood(this,'😐')">😐</div>
+            <div class="mood-btn sel" onclick="setMood(this,'😊')">😊</div>
+            <div class="mood-btn" onclick="setMood(this,'😄')">😄</div>
+            <div class="mood-btn" onclick="setMood(this,'🤩')">🤩</div>
+          </div>
+          <textarea class="inp" style="margin-top:12px" id="wellness-note" placeholder="Anything on your mind today?">Feeling productive. Ramadan day 11 — energy good after sahur.</textarea>
+        </div>
+        <div class="card">
+          <div class="card-ttl">Daily Log</div>
+          <div id="wellness-log"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- NOTES -->
+    <div class="section" id="section-notes">
+      <div class="sec-head"><h2>Notes</h2><button class="btn btn-p btn-sm" onclick="openAddNoteModal()">+ New Note</button></div>
+      <div class="notes-grid" id="notes-grid"></div>
+    </div>
+
+    <!-- CALENDAR -->
+    <div class="section" id="section-calendar">
+      <div class="sec-head">
+        <h2>Calendar — March 2026</h2>
+      </div>
+      <div class="g2">
+        <div class="card">
+          <div class="cal-grid" id="cal-grid"></div>
+        </div>
+        <div class="card">
+          <div class="card-ttl">Events</div>
+          <div id="cal-events"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-bg" id="modal" onclick="closeModal(event)">
+  <div class="modal">
+    <h3 id="modal-title">Add Item</h3>
+    <div id="modal-body"></div>
+    <div class="modal-btns">
+      <button class="btn btn-g" onclick="closeModalDirect()">Cancel</button>
+      <button class="btn btn-p" id="modal-confirm" onclick="">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ============ STATE ============
+let state = {
+  userName: 'Naru',
+  mood: '😊',
+  tasks: [
+    {id:1, text:'Write Hikakai ad script — batch 3', cat:'work', done:false},
+    {id:2, text:'Review RF video edit feedback', cat:'work', done:true},
+    {id:3, text:'Send invoice to Mathis', cat:'work', done:false},
+    {id:4, text:'AI image generation experiment', cat:'work', done:false},
+    {id:5, text:'Morning walk 30 min', cat:'personal', done:true},
+    {id:6, text:'Read 20 pages', cat:'personal', done:false},
+    {id:7, text:'Research home gym equipment', cat:'personal', done:false},
+    {id:8, text:'Plan Ramadan evening schedule', cat:'personal', done:true},
+  ],
+  habits: [
+    {id:1, name:'🏃 Exercise', days:[1,1,1,0,0,0,0]},
+    {id:2, name:'💧 Hydration', days:[1,1,1,1,0,0,0]},
+    {id:3, name:'📚 Reading', days:[1,0,1,0,0,0,0]},
+    {id:4, name:'🧘 Meditation', days:[1,1,0,0,0,0,0]},
+    {id:5, name:'🕌 Prayer', days:[1,1,1,1,0,0,0]},
+  ],
+  goals: [
+    {id:1, emoji:'🏍️', title:'BMW M1000RR', desc:'Own the ultimate superbike. Saving up.', pct:15, color:'var(--accent)'},
+    {id:2, emoji:'💻', title:'MacBook Pro', desc:'Upgrade creative setup. BNI installment target.', pct:30, color:'var(--blue)'},
+    {id:3, emoji:'🏋️', title:'Home Gym', desc:'No more excuses for skipping workouts.', pct:20, color:'var(--green)'},
+    {id:4, emoji:'🎨', title:'AI Creative Studio', desc:'Master AI image gen. Portfolio that fools everyone.', pct:60, color:'var(--pink)'},
+    {id:5, emoji:'🌏', title:'Travel SEA', desc:'Thailand, Vietnam, Malaysia on the list.', pct:5, color:'var(--purple)'},
+  ],
+  transactions: [
+    {id:1, label:'💼 Hikakai — PayPal', amount:800, type:'income'},
+    {id:2, label:'🎬 Reindeer Farms — BNI', amount:440, type:'income'},
+    {id:3, label:'📱 Midjourney Sub', amount:10, type:'expense'},
+    {id:4, label:'🛒 Groceries', amount:55, type:'expense'},
+    {id:5, label:'⚡ Electricity', amount:30, type:'expense'},
+    {id:6, label:'🎵 Spotify', amount:5, type:'expense'},
+  ],
+  workouts: [
+    {id:1, icon:'🏃', name:'Morning Run', meta:'5.2 km · 28 min · 312 cal'},
+    {id:2, icon:'💪', name:'Upper Body Strength', meta:'45 min · 280 cal · 4 exercises'},
+    {id:3, icon:'🧘', name:'Yoga & Stretch', meta:'30 min · 120 cal · Evening'},
+  ],
+  notes: [
+    {id:1, title:'AI Image Gen — BMW Prompt', body:'Flat lighting works best. Harsh midday sun for outdoors. No golden hour. Midjourney v6 + RAW style...', date:'Mar 12, 2026'},
+    {id:2, title:'Hikakai — Script Ideas Batch 4', body:'Hook: pain-point first, then solution. Avoid generic intros. Keep VO under 30 seconds...', date:'Mar 10, 2026'},
+    {id:3, title:'Ramadan Schedule 2026', body:'Sahur: 3:30am. Work: 8am. Iftar ~5:45pm. Tarawih: 7:30pm. Resume work after 9pm...', date:'Mar 3, 2026'},
+  ],
+  wellnessLog: [
+    {label:'💧 Water intake', value:'6 / 8 glasses', ok:true},
+    {label:'😴 Sleep last night', value:'6.5 hrs', ok:true},
+    {label:'🌙 Tarawih', value:'Done ✓', ok:true},
+    {label:'🕌 5 Prayers', value:'5/5 ✓', ok:true},
+    {label:'📵 No social media', value:'Failed 😅', ok:false},
+  ],
+  calEvents: [3,8,12,15,17,25,31],
+  quotes: [
+    {text:'The secret of getting ahead is getting started.', author:'Mark Twain'},
+    {text:'Do something today that your future self will thank you for.', author:'Unknown'},
+    {text:'Small steps every day lead to big results over time.', author:'Unknown'},
+    {text:'Discipline is choosing between what you want now and what you want most.', author:'Abraham Lincoln'},
+    {text:'You don\'t have to be great to start, but you have to start to be great.', author:'Zig Ziglar'},
+  ],
+  quoteIdx: 0,
+  darkMode: false,
+};
+
+// ============ INIT ============
+function init() {
+  setDate();
+  setGreeting();
+  renderAll();
+}
+
+function setDate() {
+  const d = new Date('2026-03-12');
+  document.getElementById('dateChip').textContent = d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'});
+}
+
+function setGreeting() {
+  const h = new Date().getHours();
+  const greet = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+  document.getElementById('greetingText').textContent = greet + ', ' + state.userName + ' ☀️';
+}
+
+function renderAll() {
+  renderDashboard();
+  renderTasks();
+  renderHabits();
+  renderVision();
+  renderFinance();
+  renderFitness();
+  renderNotes();
+  renderCalendar();
+  renderWellness();
+}
+
+// ============ DASHBOARD ============
+function renderDashboard() {
+  // Stats
+  const total = state.tasks.length;
+  const done = state.tasks.filter(t=>t.done).length;
+  document.getElementById('stat-tasks').textContent = total - done;
+  document.getElementById('stat-tasks-sub').textContent = done + ' done · ' + (total-done) + ' pending';
+  document.getElementById('stat-mood').textContent = state.mood;
+
+  const todayDone = state.habits.reduce((a,h) => a + h.days[3], 0);
+  document.getElementById('stat-habits').textContent = todayDone + '/' + state.habits.length;
+
+  const inc = state.transactions.filter(t=>t.type==='income').reduce((a,t)=>a+t.amount,0);
+  const exp = state.transactions.filter(t=>t.type==='expense').reduce((a,t)=>a+t.amount,0);
+  const net = inc - exp;
+  document.getElementById('stat-savings').textContent = '$' + net;
+  document.getElementById('stat-savings-sub').textContent = Math.round(net/inc*100) + '% of income saved';
+
+  // Task list
+  const dtl = document.getElementById('dash-task-list');
+  dtl.innerHTML = '';
+  state.tasks.slice(0,5).forEach(t => {
+    dtl.innerHTML += taskHTML(t);
+  });
+
+  // Goals rings
+  const rr = document.getElementById('goals-rings');
+  rr.innerHTML = '';
+  state.goals.forEach(g => {
+    const circ = 2 * Math.PI * 28;
+    const offset = circ - (g.pct/100) * circ;
+    rr.innerHTML += `<div class="ring-item">
+      <div class="ring-wrap">
+        <svg width="66" height="66" viewBox="0 0 66 66">
+          <circle cx="33" cy="33" r="28" fill="none" stroke="${state.darkMode?'#333':'#E2DDD4'}" stroke-width="7"/>
+          <circle cx="33" cy="33" r="28" fill="none" stroke="${g.color}" stroke-width="7" stroke-dasharray="${circ}" stroke-dashoffset="${offset}" stroke-linecap="round"/>
+        </svg>
+        <div class="ring-center" contenteditable="true" onclick="event.stopPropagation()" onblur="updateGoalPct(${g.id},this)">${g.pct}%</div>
+      </div>
+      <div class="ring-lbl" contenteditable="true" onblur="updateGoalTitle(${g.id},this)">${g.title}</div>
+    </div>`;
+  });
+
+  // Dash habits
+  const dh = document.getElementById('dash-habits');
+  dh.innerHTML = '';
+  state.habits.forEach(h => {
+    const row = document.createElement('div');
+    row.className = 'habit-row';
+    row.innerHTML = `<div style="font-size:13px;width:130px;flex-shrink:0">${h.name}</div>
+      <div class="dots">${h.days.map((d,i)=>`<div class="dot ${d?'on':''}" onclick="toggleDot(${h.id},${i},this)">${d?'✓':''}</div>`).join('')}</div>`;
+    dh.appendChild(row);
+  });
+
+  // Dash finance
+  const df = document.getElementById('dash-finance');
+  const inc2 = state.transactions.filter(t=>t.type==='income').reduce((a,t)=>a+t.amount,0);
+  const exp2 = state.transactions.filter(t=>t.type==='expense').reduce((a,t)=>a+t.amount,0);
+  df.innerHTML = `
+    <div class="prog-wrap"><div class="prog-lbl"><span>Income</span><span style="color:var(--green);font-weight:500">$${inc2}</span></div><div class="prog-bar"><div class="prog-fill" style="width:100%;background:var(--green)"></div></div></div>
+    <div class="prog-wrap"><div class="prog-lbl"><span>Expenses</span><span style="color:var(--pink);font-weight:500">$${exp2}</span></div><div class="prog-bar"><div class="prog-fill" style="width:${Math.round(exp2/inc2*100)}%;background:var(--pink)"></div></div></div>
+    <div class="prog-wrap"><div class="prog-lbl"><span>Savings</span><span style="color:var(--blue);font-weight:500">$${inc2-exp2}</span></div><div class="prog-bar"><div class="prog-fill" style="width:${Math.round((inc2-exp2)/inc2*100)}%;background:var(--blue)"></div></div></div>
+    <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border)">
+      ${state.transactions.slice(0,4).map(t=>`<div class="fin-row"><span>${t.label}</span><span class="${t.type==='income'?'inc':'exp'}">${t.type==='income'?'+':'-'}$${t.amount}</span></div>`).join('')}
+    </div>`;
+}
+
+// ============ TASKS ============
+function taskHTML(t) {
+  const tags = {work:'tag-w', personal:'tag-p', health:'tag-h', finance:'tag-f'};
+  const tagLabel = {work:'Work', personal:'Personal', health:'Health', finance:'Finance'};
+  return `<div class="task-item ${t.done?'done':''}" id="task-${t.id}">
+    <div class="chk" onclick="toggleTask(${t.id})">${t.done?'✓':''}</div>
+    <span class="task-txt" contenteditable="true" onblur="updateTaskText(${t.id},this)">${t.text}</span>
+    <span class="tag ${tags[t.cat]||'tag-p'}">${tagLabel[t.cat]||t.cat}</span>
+    <button class="btn-danger" onclick="deleteTask(${t.id})">✕</button>
+  </div>`;
+}
+
+function renderTasks() {
+  const work = state.tasks.filter(t=>t.cat==='work');
+  const personal = state.tasks.filter(t=>t.cat!=='work');
+  document.getElementById('tasks-work').innerHTML = work.map(t=>taskHTML(t)).join('');
+  document.getElementById('tasks-personal').innerHTML = personal.map(t=>taskHTML(t)).join('');
+  renderDashboard();
+}
+
+function toggleTask(id) {
+  const t = state.tasks.find(t=>t.id===id);
+  if(t) { t.done = !t.done; renderTasks(); }
+}
+
+function deleteTask(id) {
+  state.tasks = state.tasks.filter(t=>t.id!==id);
+  renderTasks();
+  toast('Task deleted');
+}
+
+function updateTaskText(id, el) {
+  const t = state.tasks.find(t=>t.id===id);
+  if(t) t.text = el.textContent.trim();
+}
+
+// ============ HABITS ============
+function renderHabits() {
+  const hr = document.getElementById('habit-rows');
+  hr.innerHTML = '';
+  state.habits.forEach(h => {
+    const streak = h.days.filter(Boolean).length;
+    const row = document.createElement('div');
+    row.className = 'habit-row';
+    row.innerHTML = `
+      <div style="width:130px;flex-shrink:0;display:flex;align-items:center;gap:8px">
+        <span contenteditable="true" class="habit-name-cell" onblur="updateHabitName(${h.id},this)">${h.name}</span>
+        <button class="btn-danger" onclick="deleteHabit(${h.id})">✕</button>
+      </div>
+      <div class="dots">${h.days.map((d,i)=>`<div class="dot ${d?'on':''}" onclick="toggleDot(${h.id},${i},this)">${d?'✓':''}</div>`).join('')}</div>
+      <div style="font-size:11px;color:var(--accent);font-weight:500;margin-left:10px">🔥 ${streak}</div>`;
+    hr.appendChild(row);
+  });
+
+  // Stats
+  const todayIdx = 3;
+  const todayDone = state.habits.reduce((a,h)=>a+h.days[todayIdx],0);
+  document.getElementById('today-habit-score').textContent = todayDone+'/'+state.habits.length;
+  const allDots = state.habits.flatMap(h=>h.days);
+  const cons = Math.round(allDots.filter(Boolean).length/allDots.length*100);
+  document.getElementById('habit-consistency').textContent = cons + '%';
+
+  let bestStreak = 0, bestName = '—';
+  state.habits.forEach(h => {
+    const s = h.days.filter(Boolean).length;
+    if(s > bestStreak) { bestStreak = s; bestName = h.name; }
+  });
+  document.getElementById('best-streak').textContent = '🔥 ' + bestStreak;
+  document.getElementById('best-streak-name').textContent = bestName;
+
+  renderDashboard();
+}
+
+function toggleDot(hid, idx, el) {
+  const h = state.habits.find(h=>h.id===hid);
+  if(h) {
+    h.days[idx] = h.days[idx] ? 0 : 1;
+    el.classList.toggle('on');
+    el.textContent = h.days[idx] ? '✓' : '';
+    renderHabits();
+  }
+}
+
+function updateHabitName(id, el) {
+  const h = state.habits.find(h=>h.id===id);
+  if(h) h.name = el.textContent.trim();
+}
+
+function deleteHabit(id) {
+  state.habits = state.habits.filter(h=>h.id!==id);
+  renderHabits();
+  toast('Habit removed');
+}
+
+// ============ VISION ============
+function renderVision() {
+  const vg = document.getElementById('vision-grid');
+  vg.innerHTML = '';
+  state.goals.forEach(g => {
+    vg.innerHTML += `<div class="vis-card">
+      <button class="del-btn" onclick="deleteGoal(${g.id})">✕</button>
+      <div class="vis-emoji" contenteditable="true" onblur="updateGoal(${g.id},'emoji',this)">${g.emoji}</div>
+      <div class="vis-title" contenteditable="true" onblur="updateGoal(${g.id},'title',this)">${g.title}</div>
+      <div class="vis-desc" contenteditable="true" onblur="updateGoal(${g.id},'desc',this)">${g.desc}</div>
+      <div style="margin-top:12px">
+        <div class="prog-lbl" style="margin-bottom:4px"><span style="font-size:11px;color:var(--muted)">Progress</span>
+        <span class="vis-pct" contenteditable="true" onblur="updateGoalPctCard(${g.id},this)">${g.pct}%</span></div>
+        <div class="prog-bar"><div class="prog-fill" id="goal-bar-${g.id}" style="width:${g.pct}%;background:${g.color}"></div></div>
+      </div>
+    </div>`;
+  });
+  vg.innerHTML += `<div class="vis-card vis-add" onclick="openAddGoalModal()"><div style="font-size:24px">＋</div><div style="font-size:13px;color:var(--muted)">Add dream</div></div>`;
+}
+
+function updateGoal(id, field, el) {
+  const g = state.goals.find(g=>g.id===id);
+  if(g) g[field] = el.textContent.trim();
+}
+function updateGoalPctCard(id, el) {
+  const g = state.goals.find(g=>g.id===id);
+  if(g) { const v = parseInt(el.textContent); if(!isNaN(v)) { g.pct = Math.min(100,Math.max(0,v)); renderVision(); renderDashboard(); } }
+}
+function updateGoalPct(id, el) {
+  const g = state.goals.find(g=>g.id===id);
+  if(g) { const v = parseInt(el.textContent); if(!isNaN(v)) { g.pct = Math.min(100,Math.max(0,v)); renderVision(); renderDashboard(); } }
+}
+function updateGoalTitle(id, el) {
+  const g = state.goals.find(g=>g.id===id);
+  if(g) { g.title = el.textContent.trim(); }
+}
+function deleteGoal(id) {
+  state.goals = state.goals.filter(g=>g.id!==id);
+  renderVision(); renderDashboard();
+  toast('Goal removed');
+}
+
+// ============ FINANCE ============
+function renderFinance() {
+  const inc = state.transactions.filter(t=>t.type==='income').reduce((a,t)=>a+t.amount,0);
+  const exp = state.transactions.filter(t=>t.type==='expense').reduce((a,t)=>a+t.amount,0);
+  const net = inc - exp;
+  const subs = state.transactions.filter(t=>t.type==='expense'&&t.label.includes('Sub')).reduce((a,t)=>a+t.amount,0);
+
+  document.getElementById('finance-stats').innerHTML = `
+    <div class="card"><div class="card-ttl">Total Income</div><div class="stat-n" style="color:var(--green)">$${inc}</div><div class="stat-s">this month</div></div>
+    <div class="card"><div class="card-ttl">Total Expense</div><div class="stat-n" style="color:var(--pink)">$${exp}</div><div class="stat-s">this month</div></div>
+    <div class="card"><div class="card-ttl">Net Savings</div><div class="stat-n" style="color:var(--blue)">$${net}</div><div class="stat-s">${Math.round(net/inc*100)}% saved</div></div>
+    <div class="card"><div class="card-ttl">Subscriptions</div><div class="stat-n" style="color:var(--purple)">$${subs}</div><div class="stat-s">${state.transactions.filter(t=>t.label.includes('Sub')).length} active</div></div>`;
+
+  document.getElementById('finance-list').innerHTML = state.transactions.map(t=>`
+    <div class="fin-row">
+      <span contenteditable="true" onblur="updateTx(${t.id},'label',this)">${t.label}</span>
+      <div style="display:flex;align-items:center;gap:8px">
+        <span class="${t.type==='income'?'inc':'exp'}" contenteditable="true" onblur="updateTxAmt(${t.id},this)">${t.type==='income'?'+':'-'}$${t.amount}</span>
+        <button class="btn-danger" onclick="deleteTx(${t.id})">✕</button>
+      </div>
+    </div>`).join('');
+
+  document.getElementById('finance-budget').innerHTML = `
+    <div class="prog-wrap"><div class="prog-lbl"><span>🏠 Living</span><span>$${Math.round(exp*.38)} / $400</span></div><div class="prog-bar"><div class="prog-fill" style="width:${Math.min(100,Math.round(exp*.38/4))}%;background:var(--pink)"></div></div></div>
+    <div class="prog-wrap"><div class="prog-lbl"><span>🍔 Food</span><span>$120 / $200</span></div><div class="prog-bar"><div class="prog-fill" style="width:60%;background:var(--accent)"></div></div></div>
+    <div class="prog-wrap"><div class="prog-lbl"><span>📱 Subscriptions</span><span>$${subs} / $60</span></div><div class="prog-bar"><div class="prog-fill" style="width:${Math.round(subs/60*100)}%;background:var(--purple)"></div></div></div>
+    <div class="prog-wrap"><div class="prog-lbl"><span>💾 Savings</span><span>$${net} / $500</span></div><div class="prog-bar"><div class="prog-fill" style="width:${Math.min(100,Math.round(net/5))}%;background:var(--green)"></div></div></div>`;
+}
+
+function updateTx(id, field, el) {
+  const t = state.transactions.find(t=>t.id===id);
+  if(t) t[field] = el.textContent.trim();
+}
+function updateTxAmt(id, el) {
+  const t = state.transactions.find(t=>t.id===id);
+  if(t) { const v = parseInt(el.textContent.replace(/[^0-9]/g,'')); if(!isNaN(v)) { t.amount = v; renderFinance(); renderDashboard(); } }
+}
+function deleteTx(id) {
+  state.transactions = state.transactions.filter(t=>t.id!==id);
+  renderFinance(); renderDashboard();
+  toast('Transaction removed');
+}
+
+// ============ FITNESS ============
+function renderFitness() {
+  const totalCal = state.workouts.reduce((a,w)=>{ const m = w.meta.match(/(\d+) cal/); return a+(m?parseInt(m[1]):0); },0);
+  document.getElementById('fitness-stats').innerHTML = `
+    <div class="card"><div class="card-ttl">Workouts</div><div class="stat-n" style="color:var(--green)">${state.workouts.length}</div><div class="stat-s">this week</div></div>
+    <div class="card"><div class="card-ttl">Calories</div><div class="stat-n" style="color:var(--accent)">${totalCal}</div><div class="stat-s">burned</div></div>
+    <div class="card"><div class="card-ttl">Steps Today</div><div class="stat-n" style="color:var(--blue)">6.2k</div><div class="stat-s">goal: 10k</div></div>
+    <div class="card"><div class="card-ttl">Streak</div><div class="stat-n" style="color:var(--pink)">🔥 7</div><div class="stat-s">days active</div></div>`;
+
+  document.getElementById('workout-list').innerHTML = state.workouts.map(w=>`
+    <div class="wo-item">
+      <div class="wo-icon">${w.icon}</div>
+      <div class="wo-info">
+        <div class="wo-name" contenteditable="true" onblur="updateWorkout(${w.id},'name',this)">${w.name}</div>
+        <div class="wo-meta" contenteditable="true" onblur="updateWorkout(${w.id},'meta',this)">${w.meta}</div>
+      </div>
+      <button class="btn-danger" onclick="deleteWorkout(${w.id})">✕</button>
+    </div>`).join('');
+}
+
+function updateWorkout(id, field, el) {
+  const w = state.workouts.find(w=>w.id===id);
+  if(w) { w[field]=el.textContent.trim(); if(field==='meta') renderFitness(); }
+}
+function deleteWorkout(id) {
+  state.workouts = state.workouts.filter(w=>w.id!==id);
+  renderFitness();
+  toast('Workout removed');
+}
+
+// ============ NOTES ============
+function renderNotes() {
+  const ng = document.getElementById('notes-grid');
+  ng.innerHTML = '';
+  state.notes.forEach(n => {
+    ng.innerHTML += `<div class="note-card">
+      <div class="note-date">${n.date}</div>
+      <div class="note-title" contenteditable="true" onblur="updateNote(${n.id},'title',this)">${n.title}</div>
+      <div class="note-body" contenteditable="true" onblur="updateNote(${n.id},'body',this)">${n.body}</div>
+      <button class="del-btn" style="opacity:0;position:absolute;top:10px;right:10px" onclick="deleteNote(${n.id})">✕</button>
+    </div>`;
+  });
+  ng.innerHTML += `<div class="note-add" onclick="openAddNoteModal()"><div style="font-size:22px">📝</div><div style="font-size:13px;color:var(--muted)">New note</div></div>`;
+  // show delete on hover
+  ng.querySelectorAll('.note-card').forEach(c => {
+    c.addEventListener('mouseenter',()=>c.querySelector('.del-btn').style.opacity='1');
+    c.addEventListener('mouseleave',()=>c.querySelector('.del-btn').style.opacity='0');
+  });
+}
+
+function updateNote(id, field, el) {
+  const n = state.notes.find(n=>n.id===id);
+  if(n) n[field] = el.textContent.trim();
+}
+function deleteNote(id) {
+  state.notes = state.notes.filter(n=>n.id!==id);
+  renderNotes();
+  toast('Note deleted');
+}
+
+// ============ CALENDAR ============
+function renderCalendar() {
+  const cg = document.getElementById('cal-grid');
+  cg.innerHTML = '';
+  ['Mo','Tu','We','Th','Fr','Sa','Su'].forEach(d=>{
+    const h=document.createElement('div'); h.className='cal-h'; h.textContent=d; cg.appendChild(h);
+  });
+  for(let i=0;i<6;i++){ const d=document.createElement('div'); d.className='cal-d other'; d.textContent=22+i; cg.appendChild(d); }
+  for(let i=1;i<=31;i++){
+    const d=document.createElement('div');
+    d.className='cal-d'+(i===12?' today':'')+(state.calEvents.includes(i)&&i!==12?' has-ev':'');
+    d.textContent=i; cg.appendChild(d);
+  }
+  document.getElementById('cal-events').innerHTML = `
+    <div class="fin-row"><span>📝 Hikakai Script Deadline</span><span style="color:var(--accent)">Mar 15</span></div>
+    <div class="fin-row"><span>💸 PayPal Withdrawal</span><span style="color:var(--blue)">Mar 17</span></div>
+    <div class="fin-row"><span>🌙 Eid Al-Fitr (est.)</span><span style="color:var(--green)">Mar 31</span></div>`;
+}
+
+// ============ WELLNESS ============
+function renderWellness() {
+  document.getElementById('wellness-log').innerHTML = state.wellnessLog.map(l=>`
+    <div class="fin-row">
+      <span contenteditable="true">${l.label}</span>
+      <span contenteditable="true" style="color:${l.ok?'var(--green)':'var(--muted)'};font-weight:500">${l.value}</span>
+    </div>`).join('');
+}
+
+function setMood(el, emoji) {
+  document.querySelectorAll('.mood-btn').forEach(b=>b.classList.remove('sel'));
+  el.classList.add('sel');
+  state.mood = emoji;
+  document.getElementById('stat-mood').textContent = emoji;
+  toast('Mood updated!');
+}
+
+// ============ QUOTES ============
+const quotes = [
+  {text:'The secret of getting ahead is getting started.',author:'Mark Twain'},
+  {text:'Do something today that your future self will thank you for.',author:'Unknown'},
+  {text:'Small steps every day lead to big results over time.',author:'Unknown'},
+  {text:'Discipline is choosing between what you want now and what you want most.',author:'Abraham Lincoln'},
+  {text:"You don't have to be great to start, but you have to start to be great.",author:'Zig Ziglar'},
+];
+let qIdx=0;
+function cycleQuote() {
+  qIdx=(qIdx+1)%quotes.length;
+  document.getElementById('quoteText').textContent=quotes[qIdx].text;
+  document.getElementById('quoteAuthor').textContent='— '+quotes[qIdx].author+' · Click to change';
+}
+
+// ============ DARK MODE ============
+function toggleTheme() {
+  state.darkMode = !state.darkMode;
+  if(state.darkMode) {
+    document.documentElement.style.setProperty('--bg','#121110');
+    document.documentElement.style.setProperty('--surface','#1C1A18');
+    document.documentElement.style.setProperty('--surface2','#252320');
+    document.documentElement.style.setProperty('--border','#2E2B26');
+    document.documentElement.style.setProperty('--text','#F0EDE8');
+    document.documentElement.style.setProperty('--muted','#7A7368');
+    document.querySelector('.btn-g[onclick="toggleTheme()"]').textContent='☀️';
+  } else {
+    document.documentElement.style.setProperty('--bg','#F6F3EE');
+    document.documentElement.style.setProperty('--surface','#FFFFFF');
+    document.documentElement.style.setProperty('--surface2','#EFEBE3');
+    document.documentElement.style.setProperty('--border','#E2DDD4');
+    document.documentElement.style.setProperty('--text','#1C1814');
+    document.documentElement.style.setProperty('--muted','#9A9188');
+    document.querySelector('.btn-g[onclick="toggleTheme()"]').textContent='🌙';
+  }
+  renderDashboard();
+}
+
+// ============ NAVIGATION ============
+const pageTitles = {dashboard:'Dashboard',tasks:'Tasks',habits:'Habit Tracker',vision:'Vision Board',finance:'Finance',fitness:'Fitness',wellness:'Wellness',notes:'Notes',calendar:'Calendar'};
+function showSec(id, el) {
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('section-'+id).classList.add('active');
+  el.classList.add('active');
+  document.getElementById('pageTitle').textContent=pageTitles[id]||id;
+}
+
+// ============ MODALS ============
+let modalAction = null;
+
+function openModal(title, bodyHTML, action) {
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-body').innerHTML = bodyHTML;
+  document.getElementById('modal-confirm').onclick = action;
+  document.getElementById('modal').classList.add('open');
+}
+function closeModalDirect() {
+  document.getElementById('modal').classList.remove('open');
+}
+function closeModal(e) {
+  if(e.target.id==='modal') closeModalDirect();
+}
+
+function openAddModal() {
+  openModal('+ New Entry',`
+    <select class="select-inp" id="m-type">
+      <option value="task">Task</option>
+      <option value="habit">Habit</option>
+      <option value="goal">Goal</option>
+      <option value="transaction">Transaction</option>
+      <option value="note">Note</option>
+      <option value="workout">Workout</option>
+    </select>
+    <input class="inp" id="m-text" placeholder="Enter name or description..." />
+  `, ()=>{
+    const type = document.getElementById('m-type').value;
+    const text = document.getElementById('m-text').value.trim();
+    if(!text) return;
+    const id = Date.now();
+    if(type==='task') { state.tasks.push({id,text,cat:'personal',done:false}); renderTasks(); }
+    else if(type==='habit') { state.habits.push({id,name:text,days:[0,0,0,0,0,0,0]}); renderHabits(); }
+    else if(type==='goal') { state.goals.push({id,emoji:'🎯',title:text,desc:'',pct:0,color:'var(--accent)'}); renderVision(); }
+    else if(type==='note') { state.notes.push({id,title:text,body:'',date:new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}); renderNotes(); }
+    else if(type==='workout') { state.workouts.push({id,icon:'💪',name:text,meta:'0 min'}); renderFitness(); }
+    closeModalDirect(); toast('Added!');
+  });
+}
+
+function openAddTaskModal() {
+  openModal('Add Task',`
+    <input class="inp" id="t-text" placeholder="Task description..." style="margin-bottom:8px"/>
+    <select class="select-inp" id="t-cat">
+      <option value="work">Work 💼</option>
+      <option value="personal">Personal 🌿</option>
+      <option value="health">Health 💪</option>
+      <option value="finance">Finance 💰</option>
+    </select>
+  `,()=>{
+    const text=document.getElementById('t-text').value.trim();
+    const cat=document.getElementById('t-cat').value;
+    if(!text) return;
+    state.tasks.push({id:Date.now(),text,cat,done:false});
+    renderTasks();
+    closeModalDirect(); toast('Task added!');
+  });
+}
+
+function openAddHabitModal() {
+  openModal('Add Habit',`
+    <input class="inp" id="h-name" placeholder="e.g. 🏃 Morning Run" />
+  `,()=>{
+    const name=document.getElementById('h-name').value.trim();
+    if(!name) return;
+    state.habits.push({id:Date.now(),name,days:[0,0,0,0,0,0,0]});
+    renderHabits(); closeModalDirect(); toast('Habit added!');
+  });
+}
+
+function openAddGoalModal() {
+  openModal('Add Dream Goal',`
+    <div class="inp-row">
+      <input class="inp" id="g-emoji" placeholder="Emoji 🎯" style="width:80px"/>
+      <input class="inp" id="g-title" placeholder="Goal title" style="flex:1"/>
+    </div>
+    <textarea class="inp" id="g-desc" placeholder="Describe your dream..."></textarea>
+    <input class="inp" id="g-pct" type="number" placeholder="Progress % (0-100)" min="0" max="100"/>
+  `,()=>{
+    const emoji=document.getElementById('g-emoji').value||'🎯';
+    const title=document.getElementById('g-title').value.trim();
+    const desc=document.getElementById('g-desc').value.trim();
+    const pct=parseInt(document.getElementById('g-pct').value)||0;
+    if(!title) return;
+    const colors=['var(--accent)','var(--blue)','var(--green)','var(--pink)','var(--purple)'];
+    state.goals.push({id:Date.now(),emoji,title,desc,pct,color:colors[state.goals.length%colors.length]});
+    renderVision(); renderDashboard(); closeModalDirect(); toast('Goal added!');
+  });
+}
+
+function openFinanceModal() {
+  openModal('Add Transaction',`
+    <input class="inp" id="f-label" placeholder="e.g. 💼 Client Payment" style="margin-bottom:8px"/>
+    <div class="inp-row">
+      <input class="inp" id="f-amount" type="number" placeholder="Amount ($)" style="flex:1"/>
+      <select class="select-inp" id="f-type" style="flex:1">
+        <option value="income">Income</option>
+        <option value="expense">Expense</option>
+      </select>
+    </div>
+  `,()=>{
+    const label=document.getElementById('f-label').value.trim();
+    const amount=parseFloat(document.getElementById('f-amount').value);
+    const type=document.getElementById('f-type').value;
+    if(!label||isNaN(amount)) return;
+    state.transactions.push({id:Date.now(),label,amount,type});
+    renderFinance(); renderDashboard(); closeModalDirect(); toast('Transaction added!');
+  });
+}
+
+function openWorkoutModal() {
+  openModal('Log Workout',`
+    <div class="inp-row">
+      <input class="inp" id="w-icon" placeholder="Emoji" style="width:70px"/>
+      <input class="inp" id="w-name" placeholder="Workout name" style="flex:1"/>
+    </div>
+    <input class="inp" id="w-meta" placeholder="e.g. 30 min · 200 cal"/>
+  `,()=>{
+    const icon=document.getElementById('w-icon').value||'💪';
+    const name=document.getElementById('w-name').value.trim();
+    const meta=document.getElementById('w-meta').value.trim();
+    if(!name) return;
+    state.workouts.push({id:Date.now(),icon,name,meta:meta||'—'});
+    renderFitness(); closeModalDirect(); toast('Workout logged!');
+  });
+}
+
+function openAddNoteModal() {
+  openModal('New Note',`
+    <input class="inp" id="n-title" placeholder="Title..." style="margin-bottom:8px"/>
+    <textarea class="inp" id="n-body" placeholder="What's on your mind?"></textarea>
+  `,()=>{
+    const title=document.getElementById('n-title').value.trim();
+    const body=document.getElementById('n-body').value.trim();
+    if(!title) return;
+    state.notes.unshift({id:Date.now(),title,body,date:new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})});
+    renderNotes(); closeModalDirect(); toast('Note saved!');
+  });
+}
+
+// ============ TOAST ============
+function toast(msg) {
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2000);
+}
+
+init();
+</script>
+</body>
+</html>
